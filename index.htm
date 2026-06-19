@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار تفاعلي - التربية الوطنية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:#2563EB;--blue-light:#3B82F6;--blue-dark:#1D4ED8;
+    --green:#22C55E;--orange:#F59E0B;--red:#EF4444;--purple:#8B5CF6;
+    --bg:#F0F4FF;--card-bg:#FFFFFF;--text:#1E293B;--text-secondary:#64748B;
+    --border:#E2E8F0;--shadow:0 4px 24px rgba(37,99,235,0.10);
+    --shadow-lg:0 8px 40px rgba(37,99,235,0.16);
+    --radius:18px;--radius-sm:10px;--transition:0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .dark{
+    --bg:#0F172A;--card-bg:#1E293B;--text:#F1F5F9;--text-secondary:#94A3B8;
+    --border:#334155;--shadow:0 4px 24px rgba(0,0,0,0.4);--shadow-lg:0 8px 40px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);overflow-x:hidden;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#1D4ED8,#2563EB,#3B82F6);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(37,99,235,0.35);}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:12px;flex-wrap:wrap;}
+  .quiz-title{font-size:1.25rem;font-weight:800;flex:1;min-width:180px;}
+  .quiz-title span{font-size:0.82rem;opacity:0.85;font-weight:500;display:block;}
+  .header-controls{display:flex;gap:8px;align-items:center;}
+  .ctrl-btn{background:rgba(255,255,255,0.18);border:none;color:#fff;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:var(--transition);backdrop-filter:blur(8px);}
+  .ctrl-btn:hover{background:rgba(255,255,255,0.32);transform:scale(1.1);}
+  .header-stats{display:flex;gap:8px;padding:6px 24px 10px;flex-wrap:wrap;justify-content:center;}
+  .stat-chip{background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:5px;backdrop-filter:blur(8px);}
+  .stat-chip .val{font-size:0.95rem;font-weight:900;}
+  .progress-wrap{padding:0 24px 14px;}
+  .progress-bar-bg{background:rgba(255,255,255,0.25);border-radius:10px;height:10px;overflow:hidden;}
+  .progress-bar-fill{background:linear-gradient(90deg,#22C55E,#86EFAC);height:100%;border-radius:10px;transition:width 0.6s cubic-bezier(.4,0,.2,1);position:relative;}
+  .progress-bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);animation:shimmer 2s infinite;}
+  @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .progress-label{display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;margin-top:4px;opacity:0.9;}
+  .timer-wrap{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);border-radius:20px;padding:4px 12px;font-size:0.88rem;font-weight:800;}
+  .timer-circle{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:900;transition:color 0.3s;}
+
+  /* MAIN */
+  .main{max-width:820px;margin:0 auto;padding:28px 16px 100px;}
+
+  /* SETTINGS BAR */
+  .settings-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+  .settings-btn{background:var(--card-bg);border:2px solid var(--border);border-radius:20px;padding:8px 18px;font-family:'Cairo',sans-serif;font-size:0.88rem;font-weight:700;color:var(--text);cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:6px;}
+  .settings-btn:hover,.settings-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+  /* DOTS */
+  .dots-wrap{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;}
+  .q-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--bg);font-size:0.68rem;font-weight:700;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);}
+  .q-dot.current{border-color:var(--blue);background:var(--blue);color:#fff;}
+  .q-dot.answered-correct{border-color:var(--green);background:var(--green);color:#fff;}
+  .q-dot.answered-wrong{border-color:var(--red);background:var(--red);color:#fff;}
+  .q-dot:hover{transform:scale(1.2);}
+
+  /* QUESTION CARD */
+  .question-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:32px 28px 24px;margin-bottom:20px;border:1.5px solid var(--border);animation:slideIn 0.4s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;}
+  .question-card::before{content:'';position:absolute;top:0;right:0;width:6px;height:100%;background:linear-gradient(180deg,var(--blue),var(--purple));border-radius:0 var(--radius) var(--radius) 0;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(24px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .q-number-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-radius:20px;padding:4px 16px;font-size:0.86rem;font-weight:800;margin-bottom:14px;}
+  .q-text{font-size:1.1rem;font-weight:700;line-height:1.8;color:var(--text);margin-bottom:22px;padding-right:6px;}
+  .choices-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:560px){.choices-grid{grid-template-columns:1fr;}}
+
+  /* CHOICE BUTTONS */
+  .choice-btn{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;font-family:'Cairo',sans-serif;font-size:0.95rem;font-weight:600;color:var(--text);cursor:pointer;text-align:right;transition:var(--transition);position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:58px;}
+  .choice-btn .choice-letter{background:var(--blue);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:0.88rem;font-weight:800;flex-shrink:0;transition:var(--transition);}
+  .choice-btn:hover:not(:disabled){border-color:var(--blue);background:#EFF6FF;transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,99,235,0.15);}
+  .dark .choice-btn:hover:not(:disabled){background:#1E3A5F;}
+  .choice-btn.correct{background:#DCFCE7!important;border-color:var(--green)!important;color:#166534!important;}
+  .dark .choice-btn.correct{background:#14532D!important;color:#86EFAC!important;}
+  .choice-btn.correct .choice-letter{background:var(--green)!important;}
+  .choice-btn.wrong{background:#FEE2E2!important;border-color:var(--red)!important;color:#991B1B!important;}
+  .dark .choice-btn.wrong{background:#7F1D1D!important;color:#FCA5A5!important;}
+  .choice-btn.wrong .choice-letter{background:var(--red)!important;}
+  .choice-btn:disabled{cursor:not-allowed;}
+  .ripple{position:absolute;border-radius:50%;background:rgba(37,99,235,0.22);width:0;height:0;left:50%;top:50%;transform:translate(-50%,-50%);animation:rippleAnim 0.6s ease-out;pointer-events:none;}
+  @keyframes rippleAnim{to{width:320px;height:320px;opacity:0;}}
+
+  /* FEEDBACK */
+  .feedback-box{margin-top:16px;border-radius:var(--radius-sm);padding:14px 18px;font-size:0.97rem;font-weight:700;display:none;animation:popIn 0.3s cubic-bezier(.4,0,.2,1);align-items:center;gap:10px;}
+  @keyframes popIn{from{transform:scale(0.84);opacity:0}to{transform:scale(1);opacity:1}}
+  .feedback-box.correct-fb{background:#DCFCE7;border:2px solid var(--green);color:#166534;display:flex;}
+  .feedback-box.wrong-fb{background:#FEE2E2;border:2px solid var(--red);color:#991B1B;display:flex;}
+  .dark .feedback-box.correct-fb{background:#14532D;color:#86EFAC;}
+  .dark .feedback-box.wrong-fb{background:#7F1D1D;color:#FCA5A5;}
+  .auto-advance{text-align:center;font-size:0.83rem;color:var(--text-secondary);margin-top:10px;font-weight:600;}
+
+  /* NAV */
+  .nav-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+  .nav-btn{background:var(--card-bg);border:2px solid var(--blue);color:var(--blue);border-radius:var(--radius-sm);padding:10px 24px;font-family:'Cairo',sans-serif;font-size:0.93rem;font-weight:700;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:6px;}
+  .nav-btn:hover{background:var(--blue);color:#fff;transform:translateY(-2px);}
+  .nav-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+  .jump-wrap{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+  .jump-select{font-family:'Cairo',sans-serif;font-size:0.9rem;font-weight:600;border:2px solid var(--blue);border-radius:var(--radius-sm);padding:8px 14px;background:var(--card-bg);color:var(--text);cursor:pointer;outline:none;}
+  .jump-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:'Cairo',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:var(--transition);}
+  .jump-btn:hover{background:var(--blue-dark);transform:translateY(-2px);}
+
+  /* RESULT */
+  .result-screen{display:none;background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:40px 28px;text-align:center;animation:slideIn 0.5s ease;border:1.5px solid var(--border);}
+  .result-screen.show{display:block;}
+  .result-title{font-size:1.9rem;font-weight:900;margin-bottom:8px;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .circular-progress{width:160px;height:160px;margin:24px auto;position:relative;}
+  .circular-progress svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .circular-progress .track{fill:none;stroke:var(--border);stroke-width:10;}
+  .circular-progress .fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
+  .circular-progress .pct-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.9rem;font-weight:900;color:var(--text);}
+  .result-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:24px 0;}
+  .result-stat{background:var(--bg);border-radius:var(--radius-sm);padding:18px 10px;border:1.5px solid var(--border);}
+  .result-stat .rs-val{font-size:1.9rem;font-weight:900;}
+  .result-stat .rs-label{font-size:0.82rem;color:var(--text-secondary);font-weight:600;margin-top:4px;}
+  .grade-badge{display:inline-block;padding:10px 28px;border-radius:30px;font-size:1.25rem;font-weight:900;margin:10px 0;}
+  .result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
+  .result-btn{padding:12px 26px;border-radius:var(--radius-sm);font-family:'Cairo',sans-serif;font-size:0.97rem;font-weight:700;cursor:pointer;transition:var(--transition);border:none;display:flex;align-items:center;gap:8px;}
+  .result-btn.primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;}
+  .result-btn.secondary{background:var(--bg);color:var(--text);border:2px solid var(--border);}
+  .result-btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+
+  /* REVIEW */
+  .review-screen{display:none;}
+  .review-screen.show{display:block;}
+  .review-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px;border:1.5px solid var(--border);position:relative;}
+  .review-card::before{content:'';position:absolute;top:0;right:0;width:5px;height:100%;border-radius:0 var(--radius) var(--radius) 0;}
+  .review-card.rev-correct::before{background:var(--green);}
+  .review-card.rev-wrong::before{background:var(--red);}
+  .review-card.rev-skipped::before{background:var(--orange);}
+  .review-q-text{font-size:0.97rem;font-weight:700;margin-bottom:14px;line-height:1.7;}
+  .review-choice{padding:10px 16px;border-radius:var(--radius-sm);margin-bottom:8px;font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:8px;border:2px solid transparent;}
+  .review-choice.rc-correct{background:#DCFCE7;border-color:var(--green);color:#166534;}
+  .review-choice.rc-wrong{background:#FEE2E2;border-color:var(--red);color:#991B1B;}
+  .dark .review-choice.rc-correct{background:#14532D;color:#86EFAC;}
+  .dark .review-choice.rc-wrong{background:#7F1D1D;color:#FCA5A5;}
+  .explanation-box{background:#FFF7ED;border:2px solid var(--orange);border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px;font-size:0.86rem;color:#92400E;font-weight:600;}
+  .dark .explanation-box{background:#451A03;color:#FCD34D;}
+
+  /* CONFETTI */
+  .confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;overflow:hidden;}
+  .confetti-piece{position:absolute;top:-20px;border-radius:2px;animation:confettiFall linear forwards;}
+  @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--blue);border-radius:10px;}
+
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .pulse{animation:pulse 0.45s ease;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  /* ============================================================
+     TEACHER MODE
+     ============================================================ */
+  /* Floating lock */
+  .floating-lock{position:fixed;bottom:28px;left:28px;width:52px;height:52px;background:linear-gradient(135deg,#1D4ED8,#7C3AED);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.35rem;cursor:pointer;box-shadow:0 6px 24px rgba(37,99,235,0.45);z-index:500;border:none;transition:var(--transition);user-select:none;-webkit-user-select:none;overflow:hidden;}
+  .floating-lock:hover{transform:scale(1.1);box-shadow:0 8px 30px rgba(37,99,235,0.6);}
+  .lock-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:#F59E0B;display:none;}
+  .floating-lock.pressing .lock-ring{display:block;animation:lockSpin 3s linear;}
+  @keyframes lockSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+  /* Modal overlay */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(7px);animation:fadeIn 0.2s ease;}
+  .modal-overlay.hidden{display:none;}
+  .modal-box{background:var(--card-bg);border-radius:var(--radius);padding:36px 30px;width:90%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,0.45);border:1.5px solid var(--border);animation:slideIn 0.3s ease;position:relative;}
+  .modal-icon{text-align:center;font-size:3rem;margin-bottom:10px;}
+  .modal-title{font-size:1.4rem;font-weight:900;text-align:center;margin-bottom:6px;}
+  .modal-subtitle{font-size:0.88rem;color:var(--text-secondary);text-align:center;margin-bottom:22px;font-weight:600;}
+  .password-dots{display:flex;gap:14px;justify-content:center;margin-bottom:20px;}
+  .pwd-dot{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--blue);background:transparent;transition:var(--transition);}
+  .pwd-dot.filled{background:var(--blue);transform:scale(1.15);}
+  .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  .num-btn{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:16px 8px;font-family:'Cairo',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);cursor:pointer;transition:var(--transition);text-align:center;}
+  .num-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);transform:scale(1.04);}
+  .num-btn.del-btn{font-size:0.95rem;}
+  .num-btn.submit-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent;grid-column:span 3;padding:14px;font-size:1rem;border-radius:var(--radius-sm);}
+  .num-btn.submit-btn:hover{opacity:0.9;transform:translateY(-2px);}
+  .modal-error{color:var(--red);text-align:center;font-size:0.88rem;font-weight:700;margin-top:6px;min-height:22px;}
+  .modal-close{position:absolute;top:12px;left:12px;background:var(--bg);border:2px solid var(--border);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:var(--transition);}
+  .modal-close:hover{background:var(--red);color:#fff;border-color:var(--red);}
+
+  /* Teacher panel */
+  .teacher-panel{position:fixed;inset:0;background:var(--bg);z-index:900;overflow-y:auto;display:none;animation:slideInRight 0.3s ease;}
+  .teacher-panel.open{display:block;}
+  @keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+  .teacher-header{background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;padding:18px 24px;position:sticky;top:0;z-index:10;box-shadow:0 4px 20px rgba(124,58,237,0.4);}
+  .teacher-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap;}
+  .teacher-title{font-size:1.25rem;font-weight:900;display:flex;align-items:center;gap:10px;}
+  .teacher-badge{background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 12px;font-size:0.76rem;font-weight:700;}
+  .teacher-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .teacher-btn{padding:9px 16px;border-radius:var(--radius-sm);font-family:'Cairo',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:var(--transition);border:none;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .teacher-btn:hover{opacity:0.88;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+  .save-btn{background:var(--green);color:#fff;}
+  .export-btn{background:var(--orange);color:#fff;}
+  .import-btn{background:#60A5FA;color:#fff;}
+  .reset-btn{background:var(--red);color:#fff;}
+  .close-btn{background:rgba(255,255,255,0.2);color:#fff;border:2px solid rgba(255,255,255,0.3)!important;}
+  .teacher-progress-bar-bg{background:rgba(255,255,255,0.2);border-radius:6px;height:7px;overflow:hidden;margin-top:10px;}
+  .teacher-progress-bar-fill{background:#86EFAC;height:100%;border-radius:6px;transition:width 0.4s ease;}
+  .teacher-progress-label{display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;margin-top:4px;opacity:0.9;}
+  .teacher-content{max-width:900px;margin:0 auto;padding:24px 16px 60px;}
+  .teacher-info-bar{background:var(--card-bg);border-radius:var(--radius-sm);padding:13px 18px;margin-bottom:18px;border:1.5px solid var(--border);display:flex;align-items:center;gap:10px;font-weight:600;font-size:0.88rem;color:var(--text-secondary);}
+  .teacher-info-bar strong{color:var(--text);}
+  .teacher-search{width:100%;padding:12px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:'Cairo',sans-serif;font-size:0.93rem;font-weight:600;background:var(--card-bg);color:var(--text);outline:none;margin-bottom:16px;transition:var(--transition);}
+  .teacher-search:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,0.12);}
+
+  /* Teacher Q card */
+  .teacher-q-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:14px;border:1.5px solid var(--border);transition:var(--transition);position:relative;}
+  .teacher-q-card:hover{box-shadow:var(--shadow-lg);}
+  .teacher-q-card.has-answer{border-color:var(--green);}
+  .teacher-q-card.no-answer{border-color:var(--orange);}
+  .teacher-q-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .teacher-q-num{background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff;border-radius:20px;padding:3px 13px;font-size:0.8rem;font-weight:800;flex-shrink:0;}
+  .teacher-q-text{font-size:0.95rem;font-weight:700;line-height:1.65;color:var(--text);flex:1;}
+  .answer-status{font-size:0.73rem;font-weight:700;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+  .answer-status.set{background:#DCFCE7;color:#166534;}
+  .answer-status.notset{background:#FEF3C7;color:#92400E;}
+  .dark .answer-status.set{background:#14532D;color:#86EFAC;}
+  .dark .answer-status.notset{background:#451A03;color:#FCD34D;}
+  .radio-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:500px){.radio-group{grid-template-columns:1fr;}}
+  .radio-option{display:flex;align-items:center;gap:10px;padding:11px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);font-weight:600;font-size:0.9rem;background:var(--bg);position:relative;overflow:hidden;}
+  .radio-option:hover{border-color:#7C3AED;background:#F5F3FF;}
+  .dark .radio-option:hover{background:#2D1B69;}
+  .radio-option input[type="radio"]{display:none;}
+  .radio-option.selected{border-color:#7C3AED;background:#F5F3FF;}
+  .dark .radio-option.selected{background:#2D1B69;}
+  .radio-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);background:var(--card-bg);display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0;}
+  .radio-option.selected .radio-circle{border-color:#7C3AED;background:#7C3AED;}
+  .radio-option.selected .radio-circle::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;display:block;}
+  .radio-letter{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:800;flex-shrink:0;transition:var(--transition);}
+  .radio-option.selected .radio-letter{background:#7C3AED;}
+  .radio-text{flex:1;line-height:1.4;font-size:0.88rem;}
+  #importFileInput{display:none;}
+
+  /* Toast */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1E293B;color:#fff;padding:11px 22px;border-radius:30px;font-size:0.9rem;font-weight:700;z-index:9998;box-shadow:0 8px 30px rgba(0,0,0,0.3);animation:toastIn 0.3s ease,toastOut 0.3s ease 2.7s forwards;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  @keyframes toastOut{from{opacity:1}to{opacity:0}}
+  @keyframes shakeBox{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+
+  @media(max-width:640px){
+    .header-top{padding:10px 14px;}.header-stats{padding:4px 14px 8px;}.progress-wrap{padding:0 14px 12px;}
+    .main{padding:16px 10px 80px;}.question-card{padding:20px 14px 18px;}.quiz-title{font-size:1.05rem;}.q-text{font-size:1rem;}
+    .result-title{font-size:1.45rem;}.teacher-header{padding:14px 16px;}.teacher-content{padding:16px 10px 50px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay hidden" id="passwordModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalCloseBtn">✕</button>
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title">وضع المعلم</div>
+    <div class="modal-subtitle">أدخل كلمة المرور للوصول إلى لوحة التحكم</div>
+    <div class="password-dots" id="passwordDots">
+      <div class="pwd-dot" id="dot0"></div>
+      <div class="pwd-dot" id="dot1"></div>
+      <div class="pwd-dot" id="dot2"></div>
+      <div class="pwd-dot" id="dot3"></div>
+    </div>
+    <div class="numpad">
+      <button class="num-btn" data-num="1">1</button>
+      <button class="num-btn" data-num="2">2</button>
+      <button class="num-btn" data-num="3">3</button>
+      <button class="num-btn" data-num="4">4</button>
+      <button class="num-btn" data-num="5">5</button>
+      <button class="num-btn" data-num="6">6</button>
+      <button class="num-btn" data-num="7">7</button>
+      <button class="num-btn" data-num="8">8</button>
+      <button class="num-btn" data-num="9">9</button>
+      <button class="num-btn del-btn" data-num="del">⌫ حذف</button>
+      <button class="num-btn" data-num="0">0</button>
+      <button class="num-btn submit-btn" id="pwdSubmitBtn">🔓 دخول</button>
+    </div>
+    <div class="modal-error" id="modalError"></div>
+  </div>
+</div>
+
+<!-- TEACHER PANEL -->
+<div class="teacher-panel" id="teacherPanel">
+  <div class="teacher-header">
+    <div class="teacher-header-top">
+      <div class="teacher-title">👨‍🏫 لوحة تحكم المعلم <span class="teacher-badge">Teacher Mode</span></div>
+      <button class="teacher-btn close-btn" id="teacherCloseBtn">✕ إغلاق</button>
+    </div>
+    <div class="teacher-actions">
+      <button class="teacher-btn save-btn" id="saveAnswerKeyBtn">💾 حفظ الإجابات</button>
+      <button class="teacher-btn export-btn" id="exportBtn">📤 تصدير</button>
+      <button class="teacher-btn import-btn" id="importBtn">📥 استيراد</button>
+      <button class="teacher-btn reset-btn" id="resetAnswerKeyBtn">🔄 إعادة تعيين</button>
+    </div>
+    <div>
+      <div class="teacher-progress-label">
+        <span>محدد: <strong id="teacherSetCount">0</strong> من <strong id="teacherTotalCount">0</strong></span>
+        <span id="teacherPctLabel">0%</span>
+      </div>
+      <div class="teacher-progress-bar-bg"><div class="teacher-progress-bar-fill" id="teacherProgressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="teacher-content">
+    <div class="teacher-info-bar">💡 اختر الإجابة الصحيحة لكل سؤال ثم اضغط <strong>حفظ الإجابات</strong>. يُحفظ تلقائيًا في المتصفح.</div>
+    <input type="text" class="teacher-search" id="teacherSearch" placeholder="🔍 ابحث عن سؤال...">
+    <div id="teacherQList"></div>
+  </div>
+  <input type="file" id="importFileInput" accept=".json">
+</div>
+
+<!-- FLOATING LOCK -->
+<button class="floating-lock" id="floatingLock" title="وضع المعلم – اضغط مطولاً 3 ثوانٍ">
+  🔒<div class="lock-ring" id="lockRing"></div>
+</button>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="quiz-title">📚 اختبار التربية الوطنية<span>الديمقراطية والقانون والمشاركة السياسية</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="timer-wrap" id="timerDisplay" style="opacity:0.45;">
+        <div class="timer-circle" id="timerVal">--</div>⏱
+      </div>
+      <div class="header-controls">
+        <button class="ctrl-btn" id="darkModeBtn" title="الوضع الليلي">🌙</button>
+        <button class="ctrl-btn" id="soundBtn" title="الصوت">🔊</button>
+        <button class="ctrl-btn" id="fullscreenBtn" title="ملء الشاشة">⛶</button>
+      </div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip">📝 الأسئلة: <span class="val" id="totalQStat">0</span></div>
+    <div class="stat-chip">🎯 السؤال: <span class="val" id="currentQStat">0</span></div>
+    <div class="stat-chip">⭐ النقاط: <span class="val" id="scoreStat">0</span></div>
+    <div class="stat-chip">✅ أجبت: <span class="val" id="answeredStat">0</span></div>
+    <div class="stat-chip">⏳ متبقي: <span class="val" id="remainingStat">0</span></div>
+    <div class="stat-chip">📊 النسبة: <span class="val" id="percentStat">0%</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-label"><span id="progressText">0 / 0</span><span id="progressPct">0%</span></div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+  <div class="settings-bar" id="settingsBar">
+    <button class="settings-btn" id="shuffleQBtn">🔀 خلط الأسئلة</button>
+    <button class="settings-btn" id="shuffleABtn">🔀 خلط الإجابات</button>
+    <button class="settings-btn" id="timerToggleBtn">⏱ تفعيل المؤقت</button>
+    <button class="settings-btn" id="startBtn" style="background:linear-gradient(135deg,#2563EB,#8B5CF6);color:#fff;border-color:transparent;">🚀 ابدأ الاختبار</button>
+  </div>
+
+  <div id="quizContainer" style="display:none;">
+    <div class="dots-wrap" id="dotsWrap"></div>
+    <div class="question-card" id="questionCard">
+      <div class="q-number-badge" id="qNumberBadge">السؤال 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="choices-grid" id="choicesGrid"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="auto-advance" id="autoAdvanceText"></div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn">⟩ السابق</button>
+      <button class="nav-btn" id="nextBtn">التالي ⟨</button>
+    </div>
+    <div class="jump-wrap">
+      <label for="jumpSelect" style="font-weight:700;font-size:0.88rem;">الانتقال إلى:</label>
+      <select class="jump-select" id="jumpSelect"></select>
+      <button class="jump-btn" id="jumpBtn">انتقال</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-title">🎉 اكتمل الاختبار!</div>
+    <p style="color:var(--text-secondary);font-weight:600;margin-bottom:6px;">أحسنت! إليك نتيجتك النهائية</p>
+    <div class="circular-progress">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42"/>
+        <circle class="fill" id="circularFill" cx="50" cy="50" r="42"
+          stroke-dasharray="263.9" stroke-dashoffset="263.9" stroke="url(#cGrad)"/>
+        <defs><linearGradient id="cGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#22C55E"/><stop offset="100%" style="stop-color:#2563EB"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="pct-text" id="circularPct">0%</div>
+    </div>
+    <div id="gradeBadge" class="grade-badge"></div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="rs-val" style="color:var(--green)" id="rsCorrect">0</div><div class="rs-label">✅ إجابات صحيحة</div></div>
+      <div class="result-stat"><div class="rs-val" style="color:var(--red)" id="rsWrong">0</div><div class="rs-label">❌ إجابات خاطئة</div></div>
+      <div class="result-stat"><div class="rs-val" style="color:var(--blue)" id="rsPct">0%</div><div class="rs-label">📊 النسبة المئوية</div></div>
+      <div class="result-stat"><div class="rs-val" style="color:var(--purple)" id="rsScore">0</div><div class="rs-label">⭐ النقاط النهائية</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn primary" id="reviewBtn">🔍 مراجعة الأسئلة</button>
+      <button class="result-btn secondary" id="restartBtn">🔄 إعادة الاختبار</button>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div class="review-screen" id="reviewScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+      <h2 style="font-size:1.35rem;font-weight:900;">🔍 مراجعة الأسئلة</h2>
+      <button class="result-btn secondary" id="backToResultBtn" style="padding:8px 18px;">⬅ العودة للنتيجة</button>
+    </div>
+    <div id="reviewContainer"></div>
+  </div>
+</main>
+
+<!-- QUESTION DATA (hidden) -->
+<div id="questionData" style="display:none;">
+  <div class="q-item"><div class="q-text-data">١- مثل عليا نحاول أن نمتلكها ونتمسك بها مثل التسامح وهي ....</div><div class="choice-data">الأخلاق</div><div class="choice-data">الدين</div><div class="choice-data">العدل</div><div class="choice-data">الأمانة</div></div>
+  <div class="q-item"><div class="q-text-data">٢- قام المصريون القدماء بوضع قانون يتضمن ٤٣ مادة وكان جوهرة الفضيلة هو قانون</div><div class="choice-data">حمورابي</div><div class="choice-data">ماعت</div><div class="choice-data">مدني</div><div class="choice-data">دستوري</div></div>
+  <div class="q-item"><div class="q-text-data">٣- مجموعة قواعد سياسية تحدد شكل الدولة ونظام الحكم والحقوق والواجبات هي ......</div><div class="choice-data">الدستور</div><div class="choice-data">الحزب</div><div class="choice-data">القانون</div><div class="choice-data">التشريع</div></div>
+  <div class="q-item"><div class="q-text-data">٤- تتسم القوانين بعدة خصائص وهي ......</div><div class="choice-data">عامة ومجردة</div><div class="choice-data">عامة وخاصة</div><div class="choice-data">مجردة وخاصة</div><div class="choice-data">ملزمة مطلقة</div></div>
+  <div class="q-item"><div class="q-text-data">٥- هي مجموعة قواعد واحكام عامة مجردة مكتوبة تنظم سلوك الأفراد في المجتمع، يعبر ذلك عن مفهوم.</div><div class="choice-data">التشريع</div><div class="choice-data">السلطة</div><div class="choice-data">القانون</div><div class="choice-data">العرف</div></div>
+  <div class="q-item"><div class="q-text-data">٦- مجموعة منظمة تهتم بالسياسة ولها مبادئ تتفق مع القانون هي ....</div><div class="choice-data">الحزب الديمقراطي</div><div class="choice-data">الحزب الوطني</div><div class="choice-data">الحزب الاشتراكي</div><div class="choice-data">الحزب السياسي</div></div>
+  <div class="q-item"><div class="q-text-data">٧- عملية يتم من خلالها وضع القواعد القانونية في صورة مكتوبة بواسطة السلطة المختصة وهي ....</div><div class="choice-data">التشريع</div><div class="choice-data">العرف</div><div class="choice-data">مبادئ الشريعة الإسلامية</div><div class="choice-data">الأخلاق</div></div>
+  <div class="q-item"><div class="q-text-data">٨- اعتياد الناس على سلوك معين في أحد نواحي حياتهم الاجتماعية بحيث ينشأ لديهم الاعتقاد بأنه أصبح قاعدة ملزمة هو</div><div class="choice-data">التشريع</div><div class="choice-data">العرف</div><div class="choice-data">الأخلاق</div><div class="choice-data">القانون</div></div>
+  <div class="q-item"><div class="q-text-data">٩- مجموعة القواعد الثابتة التي لا تتغير بتغير الزمان في أحد نواحي حياتهم الاجتماعية هي ........:</div><div class="choice-data">مبادئ الشريعة الإسلامية</div><div class="choice-data">مبادئ الشريعة المسيحية</div><div class="choice-data">مبادئ القوانين العامة</div><div class="choice-data">مبادئ القوانين الطبيعية</div></div>
+  <div class="q-item"><div class="q-text-data">١٠- ينظم العلاقات التي تكون الدولة طرفًا فيها كالقانون الدولي هو ......</div><div class="choice-data">الخاص</div><div class="choice-data">العام</div><div class="choice-data">المحلي</div><div class="choice-data">الدستوري</div></div>
+  <div class="q-item"><div class="q-text-data">١١- ينظم العلاقة بين الفرد والدولة كالقانون المدني هو القانون .</div><div class="choice-data">الدستوري</div><div class="choice-data">المحلي</div><div class="choice-data">العام</div><div class="choice-data">الخاص</div></div>
+  <div class="q-item"><div class="q-text-data">١٢- يعد جزاء مخالفة القانون جزاء ......</div><div class="choice-data">مادي</div><div class="choice-data">معنوي</div><div class="choice-data">ديني</div><div class="choice-data">نفسي</div></div>
+  <div class="q-item"><div class="q-text-data">١٣- لتحقيق المساواة بين جميع المواطنين دون تمييز، تشير العبارة الى .....</div><div class="choice-data">العدالة الاجتماعية</div><div class="choice-data">الديمقراطية المباشرة</div><div class="choice-data">التعددية السياسية</div><div class="choice-data">التسامح الديني</div></div>
+  <div class="q-item"><div class="q-text-data">١٤- قواعد عرفية ملزمة استمر العمل بها لفترات طويلة حتى أصبحت بمثابة قوانين ملزمة، يعبر ذلك عن قواعد ......</div><div class="choice-data">مدونة</div><div class="choice-data">غير مدونة</div><div class="choice-data">جامدة</div><div class="choice-data">مرنة</div></div>
+  <div class="q-item"><div class="q-text-data">١٥- قواعد تم تسجيلها في وثيقة رسمية صدرت من السلطة المختصة، هي قواعد ......</div><div class="choice-data">مرنة</div><div class="choice-data">جامدة</div><div class="choice-data">مدونة</div><div class="choice-data">غير مدونة</div></div>
+  <div class="q-item"><div class="q-text-data">١٦- قواعد يستلزم تعديلها إجراءات أشد تعقيدًا من تلك التي يتم بها تعديل القوانين العامة، هي قواعد .........</div><div class="choice-data">مدونة</div><div class="choice-data">غير مدونة</div><div class="choice-data">جامدة</div><div class="choice-data">مرنة</div></div>
+  <div class="q-item"><div class="q-text-data">١٧- قواعد يتم تعديلها بنفس الإجراءات التي يتم بها تعديل القوانين العادية هي .........</div><div class="choice-data">مرنة</div><div class="choice-data">جامدة</div><div class="choice-data">غير مدونة</div><div class="choice-data">مدونة</div></div>
+  <div class="q-item"><div class="q-text-data">١٨- مجموعة قواعد سياسية تحدد شكل الدولة ونظام الحكم والحقوق والواجبات هي ......</div><div class="choice-data">الدستور</div><div class="choice-data">القانون</div><div class="choice-data">السلطة</div><div class="choice-data">الديموقراطية</div></div>
+  <div class="q-item"><div class="q-text-data">١٩- الأنشطة الإيجابية الشروعة التي يقوم بها المواطنين للتأثير في السياسة، هي ......</div><div class="choice-data">المشاركة السياسية</div><div class="choice-data">المشاركة الاجتماعية</div><div class="choice-data">المشاركة الاقتصادية</div><div class="choice-data">المشاركة الثقافية</div></div>
+  <div class="q-item"><div class="q-text-data">٢٠- من مظاهر الديمقراطية في العراق القديم برز كلمة ......</div><div class="choice-data">تسامح</div><div class="choice-data">حرية</div><div class="choice-data">عدل</div><div class="choice-data">مسئولية</div></div>
+  <div class="q-item"><div class="q-text-data">٢١- ظهرت بوادر الحرية بمعناها العصري في الحضارة ......</div><div class="choice-data">اليونانية</div><div class="choice-data">الصينية</div><div class="choice-data">الألمانية</div><div class="choice-data">الفرعونية</div></div>
+  <div class="q-item"><div class="q-text-data">٢٢- من خصائص الديمقراطية المساواة بين المواطنين والحكم .......</div><div class="choice-data">الأغلبية</div><div class="choice-data">الأقلية</div><div class="choice-data">المجتمع</div><div class="choice-data">الشعب</div></div>
+  <div class="q-item"><div class="q-text-data">٢٣- أولى أساسيات الديمقراطية التي تستند إليها الديمقراطية هي .</div><div class="choice-data">العدالة الاجتماعية</div><div class="choice-data">التعددية السياسية</div><div class="choice-data">حقوق الإنسان</div><div class="choice-data">سيادة القانون</div></div>
+  <div class="q-item"><div class="q-text-data">٢٤- من مقومات تحقيق الديموقراطية في أي مجتمع .........</div><div class="choice-data">حقوق الإنسان والعدالة الاجتماعية</div><div class="choice-data">الحكم بالأغلبية والسيادة لها</div><div class="choice-data">الفصل في النزاع بين جهات القضاء</div><div class="choice-data">تحقيق السلام الاقليمي والعالمي</div></div>
+  <div class="q-item"><div class="q-text-data">٢٥- شهدت عصور مصر القديمة أولى تجارب ........</div><div class="choice-data">الديموقراطية</div><div class="choice-data">التعصبية</div><div class="choice-data">الجبرية</div><div class="choice-data">الديكتاتورية</div></div>
+  <div class="q-item"><div class="q-text-data">٢٦- طريقة في الحكم يمارس فيها الشعب السلطة من خلال انتخابه لممثليه في البرلمان باختراع سري، هو .........</div><div class="choice-data">الديكتاتورية</div><div class="choice-data">الجبرية</div><div class="choice-data">الألزامية</div><div class="choice-data">الديمقراطية</div></div>
+  <div class="q-item"><div class="q-text-data">٢٧- نظام يقوم على أساس عدم الفصل بين السلطتين التنفيذية والتشريعية يقوم فصلًا تامًا وهو .........</div><div class="choice-data">النظام الرئاسي</div><div class="choice-data">النظام البرلماني</div><div class="choice-data">النظام القضائي</div><div class="choice-data">النظام الفضائي</div></div>
+  <div class="q-item"><div class="q-text-data">٢٨- نظام يضع الهيئة التنفيذية بيد رئيس الدولة المنتخب من قبل الشعب هو .....</div><div class="choice-data">النظام الرئاسي</div><div class="choice-data">النظام البرلماني</div><div class="choice-data">النظام المدني</div><div class="choice-data">النظام القضائي</div></div>
+  <div class="q-item"><div class="q-text-data">٢٩- التعدد السياسي من مقومات ......</div><div class="choice-data">الحرية</div><div class="choice-data">الوطنية</div><div class="choice-data">السلطة</div><div class="choice-data">الديموقراطية</div></div>
+  <div class="q-item"><div class="q-text-data">٣٠- ساعد ظهور الإسلام على ازدهار الديموقراطية من خلال التأكيد على مبدأ .......</div><div class="choice-data">التعصب</div><div class="choice-data">التشدد</div><div class="choice-data">الشورى</div><div class="choice-data">التطرف</div></div>
+  <div class="q-item"><div class="q-text-data">٣١- تتميز الديموقراطية بالعديد من الخصائص منها ......</div><div class="choice-data">تداول السلطة</div><div class="choice-data">الاستقرار الساسي</div><div class="choice-data">الإلهام بالإبداع</div><div class="choice-data">تحقيق الرخاء</div></div>
+  <div class="q-item"><div class="q-text-data">٣٢- يعد عائقًا أساسيًا في طريق تحقيق الديموقراطية، وهو ......</div><div class="choice-data">التعصب</div><div class="choice-data">الحيرة</div><div class="choice-data">الضعف</div><div class="choice-data">التدهور</div></div>
+  <div class="q-item"><div class="q-text-data">٣٣- من خصائص الأحزاب السياسية ........</div><div class="choice-data">الاستمرارية</div><div class="choice-data">الانحيازية</div><div class="choice-data">التوقف</div><div class="choice-data">التعددية</div></div>
+  <div class="q-item"><div class="q-text-data">٣٤- مجموعة منظمة تؤسس طبقًا لأحكام قانون الأحزاب وتقوم على مبادئ وأهداف مشتركة، تشير هذه العبارة إلى مفهوم</div><div class="choice-data">الحزب الديمقراطي</div><div class="choice-data">الحزب الأمني</div><div class="choice-data">الحزب الوطني</div><div class="choice-data">الحزب السياسي</div></div>
+  <div class="q-item"><div class="q-text-data">٣٥- من خصائص الأحزاب السياسية ........</div><div class="choice-data">الدعم الاجتماعي</div><div class="choice-data">الدعم الشعبي</div><div class="choice-data">الدعم المادي</div><div class="choice-data">الدعم المعنوي</div></div>
+  <div class="q-item"><div class="q-text-data">٣٦- من مبادئ الأحزاب السياسية ......</div><div class="choice-data">التعصب والتشدد في الرأي</div><div class="choice-data">التسامح وقبول الآخر</div><div class="choice-data">السعي الى السلطة</div><div class="choice-data">تحقيق الأهداف العامة</div></div>
+  <div class="q-item"><div class="q-text-data">٣٧- لضمان كافة الحقوق الإنسانية، والمدنية، والاقتصادية، والاجتماعية، واحترام حرية الأفراد لابد من ......</div><div class="choice-data">التسامح وقبول الآخر</div><div class="choice-data">الدعم الاجتماعي</div><div class="choice-data">المحافظة على حقوق الإنسان</div><div class="choice-data">السعي إلى السلطة</div></div>
+  <div class="q-item"><div class="q-text-data">٣٨- قدرة النواب على مراقبة ومحاسبة الحكومة والقيادات التنفيذية والسياسية، وتفعيل مبدأ .......</div><div class="choice-data">تداول السلطة</div><div class="choice-data">دعم الديمقراطية</div><div class="choice-data">رؤية سياسية</div><div class="choice-data">تكافؤ الفرص</div></div>
+  <div class="q-item"><div class="q-text-data">٣٩- تهدف الأحزاب السياسية إلى ......</div><div class="choice-data">ترسيخ قيم التعددية الثقافية</div><div class="choice-data">تحقيق السلام الاقليمي والعالمي</div><div class="choice-data">زيادة أسلحة الدمار الشامل</div><div class="choice-data">تحقيق الأمن الشخصي في المجتمع</div></div>
+  <div class="q-item"><div class="q-text-data">٤٠- تكوين حزب الأمة بزعامة أحمد لطفي السيد والحزب الوطني بزعامة مصطفى كامل، تشير العبارة إلى ....</div><div class="choice-data">مرحلة التعددية الحزبية</div><div class="choice-data">مرحلة التنظيم السياسي الواحد</div><div class="choice-data">مرحلة ما بعد ثورة ٢٠١١م</div><div class="choice-data">مرحلة ما قبل ثورة ١٩١٩م</div></div>
+  <div class="q-item"><div class="q-text-data">٤١- بدأت بقرار الرئيس السادات بإنشاء الاتحاد الاشتراكي المصري الذي تحول بعد ذلك إلى أحزاب سياسية في مرحلة ......</div><div class="choice-data">التنظيم السياسي الواحد</div><div class="choice-data">ما قبل ثورة ١٩١٩م</div><div class="choice-data">ما بعد ثورة ٢٠١١م</div><div class="choice-data">التعددية الحزبية</div></div>
+  <div class="q-item"><div class="q-text-data">٤٢- تحولت مصر نحو الديمقراطية من خلال تأسيس الأحزاب السياسية للحفاظ على مكتسبات الثورة في مرحلة ......</div><div class="choice-data">التعددية الحزبية</div><div class="choice-data">ما قبل ثورة ١٩١٩م</div><div class="choice-data">التنظيم السياسي الواحد</div><div class="choice-data">ما بعد ثورة ٢٠١١م</div></div>
+  <div class="q-item"><div class="q-text-data">٤٣- قامت ثورة ١٩٥٢م بحل الأحزاب السياسية ومن أنشأ أحزاب سياسية أخرى وتميزت بالنظام السياسي الواحد، هذه المرحلة هي</div><div class="choice-data">التنظيم السياسي</div><div class="choice-data">التنظيم الاجتماعي</div><div class="choice-data">التنظيم الفكري</div><div class="choice-data">التنظيم الديني</div></div>
+  <div class="q-item"><div class="q-text-data">٤٤- دعم المشاركة السياسية الإيجابية من خلال التوعية ونشر ثقافة المشاركة الإيجابية في الانتخابات، يشير ذلك الى ......</div><div class="choice-data">الأحزاب السياسية</div><div class="choice-data">المجتمع المدني</div><div class="choice-data">وسائل الاعلام</div><div class="choice-data">الاحزاب الاجتماعية</div></div>
+  <div class="q-item"><div class="q-text-data">٤٥- تتميز المشاركة السياسية بالعديد من الخصائص منها ......</div><div class="choice-data">أفعال نافعة</div><div class="choice-data">أفعال ضرورية</div><div class="choice-data">أفعال ناقصة</div><div class="choice-data">أفعال ضارة</div></div>
+  <div class="q-item"><div class="q-text-data">٤٦- من خصائص المشاركة السياسية ......</div><div class="choice-data">مكتسبة</div><div class="choice-data">فطرية</div><div class="choice-data">متداولة</div><div class="choice-data">مستمرة</div></div>
+  <div class="q-item"><div class="q-text-data">٤٧- تتعدد دوافع المشاركة السياسية ومنها ......</div><div class="choice-data">الدوافع الدينية</div><div class="choice-data">الدوافع الثقافية</div><div class="choice-data">الدوافع النفسية</div><div class="choice-data">الدوافع الاقتصادية</div></div>
+  <div class="q-item"><div class="q-text-data">٤٨- تفعيل المشاركة السياسية العديد من الآليات منها ......</div><div class="choice-data">المجتمع الدولي</div><div class="choice-data">المجتمع المحلي</div><div class="choice-data">المجتمع العالمي</div><div class="choice-data">المجتمع المدني</div></div>
+  <div class="q-item"><div class="q-text-data">٤٩- من آليات تفعيل المشاركة السياسية ......</div><div class="choice-data">الأحزاب الدينية</div><div class="choice-data">الأحزاب السياسية</div><div class="choice-data">الأحزاب الاجتماعية</div><div class="choice-data">الأحزاب الثقافية</div></div>
+  <div class="q-item"><div class="q-text-data">٥٠- تعد الدوافع الاجتماعية من احدى دوافع المشاركة ......</div><div class="choice-data">السياسية</div><div class="choice-data">الدينية</div><div class="choice-data">الثقافية</div><div class="choice-data">الاقتصادية</div></div>
+  <div class="q-item"><div class="q-text-data">٥١- الحصول على بطاقة انتخابية هو واجب ......</div><div class="choice-data">علمي</div><div class="choice-data">سياسي</div><div class="choice-data">ديني</div><div class="choice-data">وطني</div></div>
+  <div class="q-item"><div class="q-text-data">٥٢- التصويت في الانتخابات يؤثر تأثيرًا كبيرًا في ......</div><div class="choice-data">القرارات السياسية المستقبلية</div><div class="choice-data">القرارات الاجتماعية السياسية</div><div class="choice-data">القرارات السياسية الثقافية</div><div class="choice-data">القرارات الاجتماعية الدينية</div></div>
+  <div class="q-item"><div class="q-text-data">٥٣- من أهم أسس العمل السياسي ......</div><div class="choice-data">الانتماء الحزبي</div><div class="choice-data">الانتماء الوطني</div><div class="choice-data">الانتماء الديني</div><div class="choice-data">الانتماء المجتمعي</div></div>
+  <div class="q-item"><div class="q-text-data">٥٤- الحفاظ على الهوية الثقافية المصرية وروافدها الحضارية المتنوعة أحد مواد دستور عام ٢٠١٤م وهي ......</div><div class="choice-data">الأحكام العامة والانتقالية</div><div class="choice-data">المقومات الأساسية للمجتمع</div><div class="choice-data">الحقوق والحريات والواجبات</div><div class="choice-data">سيادة القانون</div></div>
+  <div class="q-item"><div class="q-text-data">٥٥- إحدى خطوات العملية الانتخابية التي تعطى فرصة الاختيار والمفاضلة بين المرشحين تسمى ......</div><div class="choice-data">تسجيل المرشحين</div><div class="choice-data">الحملات الانتخابية للمرشحين</div><div class="choice-data">إعلان النتائج</div><div class="choice-data">قيد الناخبين</div></div>
+  <div class="q-item"><div class="q-text-data">٥٦- بلوغ الحكم لتنفيذ البرنامج الانتخابي هذا يعد تطبيقًا لأحد خصائص الأحزاب السياسية وهو ......</div><div class="choice-data">السعي إلى السلطة</div><div class="choice-data">الدعم الشعبي</div><div class="choice-data">الانتشار والاستمرارية</div><div class="choice-data">الرؤية السياسية</div></div>
+  <div class="q-item"><div class="q-text-data">٥٧- زيادة الوعي الوطني عند المصريين بفضل جهود مصطفى كامل، ما سبق يدل على أسباب قيام ثورة ......</div><div class="choice-data">١٩١٩م</div><div class="choice-data">٢٠١٢م</div><div class="choice-data">٢٠١١م</div><div class="choice-data">١٩٥٢م</div></div>
+  <div class="q-item"><div class="q-text-data">٥٨- قد يعتاد الناس على سلوك معين بحيث يعتقدون أنه أصبح قاعدة ملزمة، ما سبق يعبر عن أحد مصادر القانون وهو ..</div><div class="choice-data">قواعد العدالة</div><div class="choice-data">العرف</div><div class="choice-data">الشريعة الإسلامية</div><div class="choice-data">التشريع</div></div>
+  <div class="q-item"><div class="q-text-data">٥٩- الرقابة القضائية على دستورية القوانين واللوائح، هذا الاختصاص يبرز وجود ......</div><div class="choice-data">المحكمة الدستورية</div><div class="choice-data">مجلس الشعب</div><div class="choice-data">مجلس الوزراء</div><div class="choice-data">مجلس النواب</div></div>
+  <div class="q-item"><div class="q-text-data">٦٠- هناك الكثير من البلاد التي تطلق على نفسها اسم بلاد ديمقراطية ويتم فيها إجراء الانتخابات المنتظمة ولكنها تصدر حكمًا مخالفًا لعلاقة الديمقراطية به .......</div><div class="choice-data">الأمن</div><div class="choice-data">الإبداع</div><div class="choice-data">الحرية</div><div class="choice-data">المواطنة</div></div>
+  <div class="q-item"><div class="q-text-data">٦١- سيطرة تنظيم سياسي واحد وحظر الأحزاب السياسية الأخرى، تخالف العبارة أحد مبادئ الأحزاب السياسية وهو ......</div><div class="choice-data">الصراع</div><div class="choice-data">تحقيق التنافس</div><div class="choice-data">ثبات السلطة</div><div class="choice-data">التعصب</div></div>
+  <div class="q-item"><div class="q-text-data">٦٢- الحزب السياسي إذا لم يكن حاكمًا فهو يعارض من يحكم وينقد سياساته ويكشف أخطاءه، نستخلص مما سبق وظيفة من وظائف الأحزاب السياسية وهي ......</div><div class="choice-data">دعم الديمقراطية والإصلاح</div><div class="choice-data">مراقبة ومحاسبة الحكومة</div><div class="choice-data">الحفاظ على حرية المواطنين</div><div class="choice-data">تحقيق التنمية المجتمعية</div></div>
+  <div class="q-item"><div class="q-text-data">٦٣- مجموعة أنشطة مشروعة يمارسها الأفراد بهدف الإسهام في صنع القرار السياسي، نستخلص مما سبق مفهوم ......</div><div class="choice-data">التنمية المجتمعية</div><div class="choice-data">المشاركة السياسية</div><div class="choice-data">الأمية السياسية</div><div class="choice-data">الضبط الاجتماعي</div></div>
+  <div class="q-item"><div class="q-text-data">٦٤- يقول أرسطو: (الدولة الصالحة هي التي يكون فيها سيد على مبادئ الحاكم) نستنتج من المقولة السابقة أهمية دور ......</div><div class="choice-data">الدستور</div><div class="choice-data">الأخلاق</div><div class="choice-data">الدين</div><div class="choice-data">العرف</div></div>
+</div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════
+// TEACHER-PROVIDED ANSWER KEY (from JSON export)
+// ══════════════════════════════════════════════
+const BUILTIN_ANSWER_KEY = {"0":0,"1":1,"2":0,"3":0,"4":2,"5":3,"6":0,"7":1,"8":3,"9":1,"10":3,"11":0,"12":0,"13":1,"14":2,"15":2,"16":0,"17":0,"18":0,"19":1,"20":3,"21":0,"22":2,"23":0,"24":0,"25":3,"26":1,"27":0,"28":3,"29":2,"30":0,"31":0,"32":0,"33":3,"34":1,"35":1,"36":2,"37":1,"38":1,"39":0,"40":1,"41":3,"42":0,"43":2,"44":0,"45":0,"46":2,"47":3,"48":1,"49":0,"50":3,"51":0,"52":1,"53":1,"54":1,"55":0,"56":0,"57":1,"58":0,"59":2,"60":3,"61":1,"62":1,"63":0};
+
+// ══════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════
+const TEACHER_PASSWORD = '0000';
+const LS_KEY           = 'quizAnswerKey_v3';
+const LETTERS          = ['أ','ب','ج','د'];
+const TIMER_SECS       = 30;
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let allQuestions    = [];
+let answerKey       = {};   // master correct indices {qIdx: choiceIdx}
+let activeQuestions = [];
+let currentIdx      = 0;
+let score           = 0;
+let answered        = 0;
+let userAnswers     = {};
+let shuffleQ        = false;
+let shuffleA        = false;
+let timerEnabled    = false;
+let timerInterval   = null;
+let timerSec        = TIMER_SECS;
+let soundEnabled    = true;
+let autoAdvTimeout  = null;
+let pwdBuffer       = '';
+let lockTimer       = null;
+
+// ══════════════════════════════════════════════
+// AUDIO
+// ══════════════════════════════════════════════
+function beep(f,d,t='sine',v=0.28){
+  if(!soundEnabled)return;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=f;o.type=t;
+    g.gain.setValueAtTime(v,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+d);
+    o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+const sndCorrect=()=>{beep(880,0.22);setTimeout(()=>beep(1100,0.18),200);};
+const sndWrong  =()=>beep(160,0.38,'sawtooth');
+const sndClick  =()=>beep(560,0.07,'sine',0.09);
+const sndSuccess=()=>{beep(660,0.14);setTimeout(()=>beep(880,0.14),150);setTimeout(()=>beep(1100,0.22),300);};
+
+// ══════════════════════════════════════════════
+// EXTRACT QUESTIONS FROM DOM
+// ══════════════════════════════════════════════
+function extractQuestions(){
+  return Array.from(document.querySelectorAll('#questionData .q-item')).map((item,i)=>({
+    id:i,
+    text:item.querySelector('.q-text-data').textContent.trim(),
+    choices:Array.from(item.querySelectorAll('.choice-data')).map(c=>c.textContent.trim())
+  }));
+}
+
+// ══════════════════════════════════════════════
+// ANSWER KEY MANAGEMENT
+// ══════════════════════════════════════════════
+function loadAnswerKey(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(LS_KEY));
+    if(saved&&typeof saved==='object'&&Object.keys(saved).length>0){
+      answerKey=saved; return;
+    }
+  }catch(e){}
+  // Fall back to built-in teacher answer key
+  answerKey={...BUILTIN_ANSWER_KEY};
+}
+
+function saveAnswerKey(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(answerKey));}catch(e){}
+}
+
+function getCorrectIdx(masterIdx){
+  if(answerKey[masterIdx]!==undefined) return parseInt(answerKey[masterIdx]);
+  return 0;
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  allQuestions=extractQuestions();
+  loadAnswerKey();
+  activeQuestions=[...allQuestions];
+  updateHeaderStats();
+  buildJumpSelect();
+
+  // Header controls
+  el('darkModeBtn').onclick=()=>{
+    document.body.classList.toggle('dark');
+    el('darkModeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+    sndClick();
+  };
+  el('soundBtn').onclick=()=>{soundEnabled=!soundEnabled;el('soundBtn').textContent=soundEnabled?'🔊':'🔇';if(soundEnabled)sndClick();};
+  el('fullscreenBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();sndClick();};
+
+  // Settings
+  el('shuffleQBtn').onclick=()=>{shuffleQ=!shuffleQ;el('shuffleQBtn').classList.toggle('active',shuffleQ);sndClick();};
+  el('shuffleABtn').onclick=()=>{shuffleA=!shuffleA;el('shuffleABtn').classList.toggle('active',shuffleA);sndClick();};
+  el('timerToggleBtn').onclick=()=>{
+    timerEnabled=!timerEnabled;
+    el('timerToggleBtn').classList.toggle('active',timerEnabled);
+    el('timerDisplay').style.opacity=timerEnabled?'1':'0.45';
+    sndClick();
+  };
+  el('startBtn').onclick=startQuiz;
+
+  // Nav
+  el('prevBtn').onclick=()=>{sndClick();navigateTo(currentIdx-1);};
+  el('nextBtn').onclick=()=>{sndClick();navigateTo(currentIdx+1);};
+  el('jumpBtn').onclick=()=>{const v=parseInt(el('jumpSelect').value);if(!isNaN(v)){sndClick();navigateTo(v);}};
+
+  // Result
+  el('reviewBtn').onclick=showReview;
+  el('restartBtn').onclick=restartQuiz;
+  el('backToResultBtn').onclick=()=>{el('reviewScreen').classList.remove('show');el('resultScreen').classList.add('show');sndClick();};
+
+  // Keyboard
+  document.addEventListener('keydown',handleKeyboard);
+
+  // Teacher
+  initFloatingLock();
+  initPasswordModal();
+  initTeacherPanel();
+});
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+const el=id=>document.getElementById(id);
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+// ══════════════════════════════════════════════
+// START QUIZ
+// ══════════════════════════════════════════════
+function startQuiz(){
+  // Build active question list with masterIdx
+  activeQuestions=allQuestions.map((q,i)=>({
+    ...q,
+    masterIdx:i,
+    // choices as array of {text, origIdx}
+    choices:q.choices.map((t,ci)=>({text:t,origIdx:ci}))
+  }));
+
+  if(shuffleQ) shuffleArr(activeQuestions);
+
+  if(shuffleA){
+    activeQuestions=activeQuestions.map(q=>{
+      const arr=[...q.choices];
+      shuffleArr(arr);
+      return {...q,choices:arr};
+    });
+  }
+
+  currentIdx=0;score=0;answered=0;userAnswers={};
+
+  el('settingsBar').style.display='none';
+  el('quizContainer').style.display='block';
+  el('resultScreen').classList.remove('show');
+  el('reviewScreen').classList.remove('show');
+
+  buildDots();
+  buildJumpSelect();
+  updateHeaderStats();
+  renderQuestion(0);
+  sndClick();
+}
+
+// ══════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════
+function renderQuestion(idx){
+  if(idx<0||idx>=activeQuestions.length)return;
+  currentIdx=idx;
+  const q=activeQuestions[idx];
+
+  // Animate card
+  const card=el('questionCard');
+  card.style.animation='none';void card.offsetWidth;
+  card.style.animation='slideIn 0.4s cubic-bezier(.4,0,.2,1)';
+
+  el('qNumberBadge').textContent=`السؤال ${idx+1} من ${activeQuestions.length}`;
+  el('qText').textContent=q.text;
+
+  const grid=el('choicesGrid');
+  grid.innerHTML='';
+  const correctOrigIdx=getCorrectIdx(q.masterIdx);
+  const alreadyAnswered=userAnswers[idx]!==undefined;
+
+  q.choices.forEach((choice,ci)=>{
+    const isCorrect=choice.origIdx===correctOrigIdx;
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.setAttribute('data-correct',isCorrect?'true':'false');
+    btn.setAttribute('data-index',ci);
+    btn.innerHTML=`<span class="choice-letter">${LETTERS[ci]}</span><span>${choice.text}</span>`;
+    btn.setAttribute('aria-label',`الخيار ${LETTERS[ci]}: ${choice.text}`);
+
+    if(alreadyAnswered){
+      btn.disabled=true;
+      const ua=userAnswers[idx];
+      if(isCorrect) btn.classList.add('correct');
+      if(ua.selectedIndex===ci&&!isCorrect) btn.classList.add('wrong');
+    } else {
+      btn.addEventListener('click',e=>{createRipple(e,btn);handleAnswer(btn,idx,ci,isCorrect,correctOrigIdx,q);});
+    }
+    grid.appendChild(btn);
+  });
+
+  // Restore feedback
+  const fb=el('feedbackBox');
+  fb.className='feedback-box';fb.style.display='none';
+  if(alreadyAnswered){
+    const correctText=q.choices.find(c=>c.origIdx===correctOrigIdx)?.text||'';
+    showFeedback(userAnswers[idx].correct,correctText);
+  }
+  el('autoAdvanceText').textContent='';
+
+  updateHeaderStats();
+  updateDots();
+  updateNavBtns();
+  updateProgressBar();
+  startTimer();
+}
+
+// ══════════════════════════════════════════════
+// HANDLE ANSWER
+// ══════════════════════════════════════════════
+function handleAnswer(btn,qIdx,selectedIndex,isCorrect,correctOrigIdx,q){
+  if(userAnswers[qIdx]!==undefined)return;
+  clearTimer();
+
+  const correctText=q.choices.find(c=>c.origIdx===correctOrigIdx)?.text||'';
+  userAnswers[qIdx]={selectedIndex,correct:isCorrect,correctOrigIdx};
+
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.getAttribute('data-correct')==='true') b.classList.add('correct');
+  });
+  if(!isCorrect) btn.classList.add('wrong');
+
+  if(isCorrect){score++;sndCorrect();}else{sndWrong();}
+
+  answered++;
+  showFeedback(isCorrect,correctText);
+  updateHeaderStats();
+  updateProgressBar();
+  updateDots();
+
+  // Pulse score
+  const se=el('scoreStat');se.classList.remove('pulse');void se.offsetWidth;se.classList.add('pulse');
+
+  // Auto-advance
+  if(qIdx<activeQuestions.length-1){
+    let cd=2;
+    el('autoAdvanceText').textContent=`الانتقال التلقائي خلال ${cd} ثانية...`;
+    autoAdvTimeout=setInterval(()=>{
+      cd--;
+      if(cd>0){el('autoAdvanceText').textContent=`الانتقال التلقائي خلال ${cd} ثانية...`;}
+      else{clearInterval(autoAdvTimeout);autoAdvTimeout=null;el('autoAdvanceText').textContent='';navigateTo(currentIdx+1);}
+    },1000);
+  } else {
+    setTimeout(showResult,2000);
+  }
+}
+
+// ══════════════════════════════════════════════
+// FEEDBACK
+// ══════════════════════════════════════════════
+function showFeedback(isCorrect,correctText){
+  const fb=el('feedbackBox');
+  if(isCorrect){
+    fb.className='feedback-box correct-fb';
+    fb.innerHTML='<span style="font-size:1.5rem">✅</span><div><strong>إجابة صحيحة!</strong> أحسنت 🎉</div>';
+  } else {
+    fb.className='feedback-box wrong-fb';
+    fb.innerHTML=`<span style="font-size:1.5rem">❌</span><div><strong>إجابة غير صحيحة</strong><br>الإجابة الصحيحة هي: <strong>${correctText}</strong></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function navigateTo(idx){
+  if(idx<0||idx>=activeQuestions.length)return;
+  if(autoAdvTimeout){clearInterval(autoAdvTimeout);autoAdvTimeout=null;}
+  clearTimer();
+  renderQuestion(idx);
+}
+function updateNavBtns(){
+  el('prevBtn').disabled=currentIdx===0;
+  el('nextBtn').disabled=currentIdx===activeQuestions.length-1;
+}
+
+// ══════════════════════════════════════════════
+// DOTS
+// ══════════════════════════════════════════════
+function buildDots(){
+  const wrap=el('dotsWrap');wrap.innerHTML='';
+  activeQuestions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='q-dot';d.textContent=i+1;d.title=`السؤال ${i+1}`;
+    d.onclick=()=>{sndClick();navigateTo(i);};
+    wrap.appendChild(d);
+  });
+}
+function updateDots(){
+  document.querySelectorAll('.q-dot').forEach((d,i)=>{
+    d.className='q-dot';
+    if(i===currentIdx)d.classList.add('current');
+    if(userAnswers[i]!==undefined)d.classList.add(userAnswers[i].correct?'answered-correct':'answered-wrong');
+  });
+}
+
+// ══════════════════════════════════════════════
+// JUMP SELECT
+// ══════════════════════════════════════════════
+function buildJumpSelect(){
+  const sel=el('jumpSelect');sel.innerHTML='';
+  (activeQuestions.length?activeQuestions:allQuestions).forEach((_,i)=>{
+    const o=document.createElement('option');o.value=i;o.textContent=`السؤال ${i+1}`;sel.appendChild(o);
+  });
+}
+
+// ══════════════════════════════════════════════
+// HEADER STATS
+// ══════════════════════════════════════════════
+function updateHeaderStats(){
+  const total=activeQuestions.length||allQuestions.length;
+  const pct=total>0?Math.round((score/total)*100):0;
+  el('totalQStat').textContent=total;
+  el('currentQStat').textContent=currentIdx+1;
+  el('scoreStat').textContent=score;
+  el('answeredStat').textContent=answered;
+  el('remainingStat').textContent=total-answered;
+  el('percentStat').textContent=pct+'%';
+}
+function updateProgressBar(){
+  const total=activeQuestions.length;
+  const pct=total>0?(answered/total)*100:0;
+  el('progressBar').style.width=pct+'%';
+  el('progressText').textContent=`${answered} / ${total}`;
+  el('progressPct').textContent=Math.round(pct)+'%';
+}
+
+// ══════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════
+function startTimer(){
+  clearTimer();
+  if(!timerEnabled){el('timerVal').textContent='--';return;}
+  timerSec=TIMER_SECS;el('timerVal').textContent=timerSec;
+  timerInterval=setInterval(()=>{
+    timerSec--;
+    el('timerVal').textContent=timerSec;
+    el('timerVal').style.color=timerSec<=5?'#FCA5A5':'';
+    if(timerSec<=0){
+      clearTimer();
+      if(userAnswers[currentIdx]===undefined){
+        const q=activeQuestions[currentIdx];
+        const ci=getCorrectIdx(q.masterIdx);
+        userAnswers[currentIdx]={selectedIndex:-1,correct:false,correctOrigIdx:ci};
+        answered++;
+        const correctText=q.choices.find(c=>c.origIdx===ci)?.text||'';
+        document.querySelectorAll('.choice-btn').forEach(b=>{b.disabled=true;if(b.getAttribute('data-correct')==='true')b.classList.add('correct');});
+        showFeedback(false,correctText);
+        updateHeaderStats();updateProgressBar();updateDots();sndWrong();
+        setTimeout(()=>{if(currentIdx<activeQuestions.length-1)navigateTo(currentIdx+1);else showResult();},2000);
+      }
+    }
+  },1000);
+}
+function clearTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  el('timerVal').textContent='--';el('timerVal').style.color='';
+}
+
+// ══════════════════════════════════════════════
+// RESULT
+// ══════════════════════════════════════════════
+function showResult(){
+  el('quizContainer').style.display='none';
+  el('resultScreen').classList.add('show');
+  const total=activeQuestions.length,wrong=answered-score;
+  const pct=total>0?Math.round((score/total)*100):0;
+  el('rsCorrect').textContent=score;
+  el('rsWrong').textContent=wrong;
+  el('rsPct').textContent=pct+'%';
+  el('rsScore').textContent=`${score} / ${total}`;
+
+  let grade='',color='';
+  if(pct===100){grade='🏆 ممتاز';color='#22C55E';}
+  else if(pct>=90){grade='🥇 جيد جداً';color='#22C55E';}
+  else if(pct>=80){grade='🥈 جيد';color='#3B82F6';}
+  else if(pct>=70){grade='🥉 مقبول';color='#F59E0B';}
+  else if(pct>=60){grade='✅ ناجح';color='#F59E0B';}
+  else{grade='❌ حاول مرة أخرى';color='#EF4444';}
+
+  const gb=el('gradeBadge');
+  gb.textContent=grade;gb.style.cssText=`background:${color}20;color:${color};border:2px solid ${color};`;
+
+  const C=263.9;
+  el('circularFill').style.strokeDashoffset=C;
+  setTimeout(()=>{el('circularFill').style.strokeDashoffset=C-(pct/100)*C;},200);
+  el('circularPct').textContent=pct+'%';
+
+  if(pct>80){launchConfetti();sndSuccess();}
+}
+
+// ══════════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════════
+function launchConfetti(){
+  const colors=['#2563EB','#22C55E','#F59E0B','#EF4444','#8B5CF6','#EC4899','#06B6D4'];
+  const c=el('confettiContainer');
+  for(let i=0;i<150;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}vw;background:${colors[~~(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*2}s;
+      width:${Math.random()*10+5}px;height:${Math.random()*10+5}px;
+      border-radius:${Math.random()>.5?'50%':'2px'}`;
+    c.appendChild(p);setTimeout(()=>p.remove(),7000);
+  }
+}
+
+// ══════════════════════════════════════════════
+// REVIEW
+// ══════════════════════════════════════════════
+function showReview(){
+  el('resultScreen').classList.remove('show');
+  el('reviewScreen').classList.add('show');
+  sndClick();
+  const container=el('reviewContainer');container.innerHTML='';
+
+  activeQuestions.forEach((q,qi)=>{
+    const ua=userAnswers[qi];
+    const correctOrigIdx=getCorrectIdx(q.masterIdx);
+    const card=document.createElement('div');
+    card.className='review-card '+(ua?(ua.correct?'rev-correct':'rev-wrong'):'rev-skipped');
+
+    let choicesHTML='';
+    q.choices.forEach((c,ci)=>{
+      const isCorrect=c.origIdx===correctOrigIdx;
+      let cls='';
+      if(isCorrect)cls='rc-correct';
+      else if(ua&&ua.selectedIndex===ci)cls='rc-wrong';
+      const icon=isCorrect?'✔':(ua&&ua.selectedIndex===ci?'✖':'');
+      choicesHTML+=`<div class="review-choice ${cls}">${icon?`<span>${icon}</span>`:''}<span><strong>${LETTERS[ci]}</strong> - ${c.text}</span></div>`;
+    });
+
+    const statusIcon=ua?(ua.correct?'✅':'❌'):'⏭';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+        <div class="q-number-badge">السؤال ${qi+1}</div>
+        <span style="font-size:1.3rem">${statusIcon}</span>
+      </div>
+      <div class="review-q-text">${q.text}</div>
+      ${choicesHTML}
+      <div class="explanation-box">💡 <strong>الشرح:</strong> يمكن كتابة شرح الإجابة هنا.</div>`;
+    container.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════
+// RESTART
+// ══════════════════════════════════════════════
+function restartQuiz(){
+  clearTimer();
+  if(autoAdvTimeout){clearInterval(autoAdvTimeout);autoAdvTimeout=null;}
+  score=0;answered=0;userAnswers={};currentIdx=0;
+  el('resultScreen').classList.remove('show');
+  el('reviewScreen').classList.remove('show');
+  el('settingsBar').style.display='flex';
+  el('quizContainer').style.display='none';
+  el('confettiContainer').innerHTML='';
+  updateHeaderStats();updateProgressBar();sndClick();
+}
+
+// ══════════════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════════════
+function handleKeyboard(e){
+  if(el('teacherPanel').classList.contains('open'))return;
+  if(!el('passwordModal').classList.contains('hidden'))return;
+  if(['1','2','3','4'].includes(e.key)){
+    const btns=document.querySelectorAll('.choice-btn:not(:disabled)');
+    if(btns[+e.key-1])btns[+e.key-1].click();
+  }
+  if(e.key==='ArrowRight')navigateTo(currentIdx-1);
+  if(e.key==='ArrowLeft')navigateTo(currentIdx+1);
+}
+
+// ══════════════════════════════════════════════
+// RIPPLE
+// ══════════════════════════════════════════════
+function createRipple(e,btn){
+  const r=document.createElement('span');r.className='ripple';btn.appendChild(r);setTimeout(()=>r.remove(),700);
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3200);
+}
+
+// ══════════════════════════════════════════════
+// ████████╗███████╗ █████╗  ██████╗██╗  ██╗███████╗██████╗
+// ╚══██╔══╝██╔════╝██╔══██╗██╔════╝██║  ██║██╔════╝██╔══██╗
+//    ██║   █████╗  ███████║██║     ███████║█████╗  ██████╔╝
+//    ██║   ██╔══╝  ██╔══██║██║     ██╔══██║██╔══╝  ██╔══██╗
+//    ██║   ███████╗██║  ██║╚██████╗██║  ██║███████╗██║  ██║
+//    ╚═╝   ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+// TEACHER MODE
+// ══════════════════════════════════════════════
+
+// ── FLOATING LOCK ──
+function initFloatingLock(){
+  const lock=el('floatingLock');
+  const ring=el('lockRing');
+
+  const startPress=()=>{
+    lock.classList.add('pressing');
+    lockTimer=setTimeout(()=>{
+      lock.classList.remove('pressing');
+      openPasswordModal();
+    },3000);
+  };
+  const cancelPress=()=>{clearTimeout(lockTimer);lock.classList.remove('pressing');};
+
+  lock.addEventListener('mousedown',startPress);
+  lock.addEventListener('touchstart',e=>{e.preventDefault();startPress();},{passive:false});
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>lock.addEventListener(ev,cancelPress));
+  lock.addEventListener('click',()=>showToast('🔒 اضغط مطولاً 3 ثوانٍ لفتح وضع المعلم'));
+}
+
+// ── PASSWORD MODAL ──
+function openPasswordModal(){
+  pwdBuffer='';updatePwdDots();
+  el('modalError').textContent='';
+  el('passwordModal').classList.remove('hidden');
+  sndClick();
+}
+function closePasswordModal(){
+  el('passwordModal').classList.add('hidden');
+  pwdBuffer='';updatePwdDots();
+}
+function updatePwdDots(){
+  for(let i=0;i<4;i++) el(`dot${i}`).classList.toggle('filled',i<pwdBuffer.length);
+}
+function initPasswordModal(){
+  el('modalCloseBtn').onclick=closePasswordModal;
+  el('passwordModal').addEventListener('click',e=>{if(e.target===el('passwordModal'))closePasswordModal();});
+
+  document.querySelectorAll('#passwordModal .num-btn[data-num]').forEach(btn=>{
+    btn.onclick=()=>{
+      const n=btn.getAttribute('data-num');
+      if(n==='del'){pwdBuffer=pwdBuffer.slice(0,-1);}
+      else if(pwdBuffer.length<4){pwdBuffer+=n;sndClick();}
+      updatePwdDots();
+      el('modalError').textContent='';
+    };
+  });
+  el('pwdSubmitBtn').onclick=submitPassword;
+
+  document.addEventListener('keydown',e=>{
+    if(el('passwordModal').classList.contains('hidden'))return;
+    if(e.key>='0'&&e.key<='9'&&pwdBuffer.length<4){pwdBuffer+=e.key;updatePwdDots();}
+    if(e.key==='Backspace'){pwdBuffer=pwdBuffer.slice(0,-1);updatePwdDots();}
+    if(e.key==='Enter')submitPassword();
+  });
+}
+function submitPassword(){
+  if(pwdBuffer===TEACHER_PASSWORD){
+    closePasswordModal();openTeacherPanel();sndSuccess();
+  } else {
+    el('modalError').textContent='❌ كلمة المرور غير صحيحة! حاول مرة أخرى.';
+    pwdBuffer='';updatePwdDots();sndWrong();
+    const box=document.querySelector('.modal-box');
+    box.style.animation='none';void box.offsetWidth;box.style.animation='shakeBox 0.4s ease';
+  }
+}
+
+// ── TEACHER PANEL ──
+function initTeacherPanel(){
+  el('teacherCloseBtn').onclick=()=>{el('teacherPanel').classList.remove('open');sndClick();};
+  el('saveAnswerKeyBtn').onclick=doSaveAnswerKey;
+  el('exportBtn').onclick=doExportAnswerKey;
+  el('importBtn').onclick=()=>el('importFileInput').click();
+  el('importFileInput').addEventListener('change',doImportAnswerKey);
+  el('resetAnswerKeyBtn').onclick=doResetAnswerKey;
+  el('teacherSearch').addEventListener('input',renderTeacherQuestions);
+}
+function openTeacherPanel(){
+  el('teacherPanel').classList.add('open');
+  renderTeacherQuestions();
+  updateTeacherProgress();
+}
+
+function renderTeacherQuestions(){
+  const search=el('teacherSearch').value.trim().toLowerCase();
+  const list=el('teacherQList');list.innerHTML='';
+  el('teacherTotalCount').textContent=allQuestions.length;
+
+  allQuestions.forEach((q,mi)=>{
+    if(search&&!q.text.toLowerCase().includes(search)&&!String(mi+1).includes(search))return;
+    const curCI=getCorrectIdx(mi);
+
+    const card=document.createElement('div');
+    card.className=`teacher-q-card has-answer`;
+    card.id=`tq-${mi}`;
+
+    let radioHTML='';
+    q.choices.forEach((choiceText,ci)=>{
+      const sel=ci===curCI?'selected':'';
+      radioHTML+=`
+        <label class="radio-option ${sel}" data-mi="${mi}" data-ci="${ci}" tabindex="0" role="radio" aria-checked="${sel?'true':'false'}">
+          <input type="radio" name="tq${mi}" value="${ci}" ${sel?'checked':''}>
+          <div class="radio-circle"></div>
+          <div class="radio-letter">${LETTERS[ci]}</div>
+          <div class="radio-text">${choiceText}</div>
+        </label>`;
+    });
+
+    card.innerHTML=`
+      <div class="teacher-q-header">
+        <div class="teacher-q-num">السؤال ${mi+1}</div>
+        <span class="answer-status set" id="tstatus-${mi}">✔ محدد</span>
+      </div>
+      <div class="teacher-q-text">${q.text}</div>
+      <div class="radio-group" id="rg-${mi}">${radioHTML}</div>`;
+    list.appendChild(card);
+
+    // Bind
+    card.querySelectorAll('.radio-option').forEach(label=>{
+      const pick=()=>{
+        const mi2=parseInt(label.getAttribute('data-mi'));
+        const ci2=parseInt(label.getAttribute('data-ci'));
+        card.querySelectorAll('.radio-option').forEach(l=>{l.classList.remove('selected');l.setAttribute('aria-checked','false');l.querySelector('input').checked=false;});
+        label.classList.add('selected');label.setAttribute('aria-checked','true');label.querySelector('input').checked=true;
+        answerKey[mi2]=ci2;
+        updateTeacherProgress();
+        sndClick();
+      };
+      label.addEventListener('click',pick);
+      label.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pick();}});
+    });
+  });
+}
+
+function updateTeacherProgress(){
+  const set=Object.keys(answerKey).length;
+  const total=allQuestions.length;
+  const pct=total>0?Math.round((set/total)*100):0;
+  el('teacherSetCount').textContent=set;
+  el('teacherTotalCount').textContent=total;
+  el('teacherPctLabel').textContent=pct+'%';
+  el('teacherProgressFill').style.width=pct+'%';
+}
+
+function doSaveAnswerKey(){
+  saveAnswerKey();
+  showToast('💾 تم حفظ مفتاح الإجابات بنجاح!');
+  sndSuccess();
+}
+
+function doExportAnswerKey(){
+  const data={
+    version:1,exportDate:new Date().toISOString(),
+    quizTitle:'اختبار التربية الوطنية',
+    answerKey:{...answerKey},
+    details:allQuestions.map((q,i)=>({
+      questionIndex:i,questionText:q.text,
+      correctChoiceIndex:getCorrectIdx(i),
+      correctChoiceText:q.choices[getCorrectIdx(i)]||''
+    }))
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='answer_key.json';a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 تم تصدير مفتاح الإجابات!');sndClick();
+}
+
+function doImportAnswerKey(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(data.answerKey&&typeof data.answerKey==='object'){
+        Object.entries(data.answerKey).forEach(([k,v])=>{answerKey[parseInt(k)]=parseInt(v);});
+        saveAnswerKey();renderTeacherQuestions();updateTeacherProgress();
+        showToast('📥 تم استيراد مفتاح الإجابات بنجاح!');sndSuccess();
+      } else {showToast('❌ ملف غير صالح!');}
+    }catch(err){showToast('❌ خطأ في قراءة الملف!');}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+
+function doResetAnswerKey(){
+  if(!confirm('هل أنت متأكد من إعادة تعيين مفتاح الإجابات؟\nسيتم استعادة الإجابات الأصلية المدمجة في الملف.'))return;
+  answerKey={...BUILTIN_ANSWER_KEY};
+  saveAnswerKey();renderTeacherQuestions();updateTeacherProgress();
+  showToast('🔄 تم إعادة تعيين الإجابات للإجابات الأصلية!');sndWrong();
+}
+
+// inject shake keyframe
+(()=>{const s=document.createElement('style');s.textContent='@keyframes shakeBox{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}';document.head.appendChild(s);})();
+</script>
+</body>
+</html>
